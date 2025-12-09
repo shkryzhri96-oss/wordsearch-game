@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Search - Kempen Internet Selamat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      text-align: center;
+      padding: 10px;
+    }
+    h2 { margin: 10px 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 34px);
+      gap: 4px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .cell {
+      width: 34px;
+      height: 34px;
+      background: white;
+      border: 2px solid #333;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 34px;
+      user-select: none;
+    }
+    .selected {
+      background: #4caf50;
+      color: #fff;
+    }
+    .found {
+      background: gold;
+      color: black;
+    }
+    .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .word {
+      background: #fff;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Word Search</h2>
+<h3>Kempen Internet Selamat</h3>
+
+<div class="word-list" id="wordList"></div>
+
+<div class="grid" id="grid"></div>
+
+<p id="status"></p>
+
+<script>
+const words = [
+ "SELAMAT","INTERNET","SCAM","PRIVASI",
+ "BIJAK","KLIK","MAKLUMAT","PAUTAN",
+ "KONGSI","VIRUS","AKAUN","SARING","PALSU","KAWAL"
+];
+
+const gridSize = 10;
+let letters = Array(gridSize * gridSize).fill("");
+let selected = [];
+
+function placeWords() {
+  words.forEach(word => {
+    let placed = false;
+    while (!placed) {
+      const row = Math.floor(Math.random() * gridSize);
+      const col = Math.floor(Math.random() * (gridSize - word.length));
+      let canPlace = true;
+
+      for (let i = 0; i < word.length; i++) {
+        const idx = row * gridSize + col + i;
+        if (letters[idx] !== "" && letters[idx] !== word[i]) {
+          canPlace = false;
+          break;
+        }
+      }
+
+      if (canPlace) {
+        for (let i = 0; i < word.length; i++) {
+          letters[row * gridSize + col + i] = word[i];
+        }
+        placed = true;
+      }
+    }
+  });
+}
+
+function fillRandom() {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let i = 0; i < letters.length; i++) {
+    if (letters[i] === "") {
+      letters[i] = alpha[Math.floor(Math.random() * alpha.length)];
+    }
+  }
+}
+
+function createGrid() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  letters.forEach((letter, index) => {
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.textContent = letter;
+    div.onclick = () => selectCell(div, index);
+    grid.appendChild(div);
+  });
+}
+
+function renderWords() {
+  const list = document.getElementById("wordList");
+  list.innerHTML = "";
+  words.forEach(w => {
+    const span = document.createElement("div");
+    span.className = "word";
+    span.id = "word-" + w;
+    span.textContent = w;
+    list.appendChild(span);
+  });
+}
+
+function selectCell(cell, index) {
+  if (cell.classList.contains("found")) return;
+  cell.classList.toggle("selected");
+
+  if (cell.classList.contains("selected")) {
+    selected.push({cell, index});
+  } else {
+    selected = selected.filter(s => s.index !== index);
+  }
+
+  checkWord();
+}
+
+function checkWord() {
+  let str = selected.map(s => s.cell.textContent).join("");
+  let reverse = str.split("").reverse().join("");
+
+  words.forEach(w => {
+    if (str === w || reverse === w) {
+      selected.forEach(s => s.cell.classList.add("found"));
+      selected.forEach(s => s.cell.classList.remove("selected"));
+      selected = [];
+      document.getElementById("word-" + w).style.background = "#c8e6c9";
+      document.getElementById("status").textContent = "Jumpa: " + w;
+    }
+  });
+}
+
+// Init
+placeWords();
+fillRandom();
+createGrid();
+renderWords();
+</script>
+
+</body>
+</html>
